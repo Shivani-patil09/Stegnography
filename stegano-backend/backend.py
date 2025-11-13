@@ -220,9 +220,20 @@ def hide_key_in_video(video_path, key_part, output_path):
         
         print(f"✅ PNG verification passed: {test_length} bytes")
         
-        # Now create video with XVID codec (more reliable than MJPEG)
+        # Now create video with a LOSSLESS codec. 
+        # 'png ' (Motion PNG) is usually the safest bet for OpenCV to preserve pixel values exactly.
         output_path_avi = output_path.replace('.mp4', '.avi')
-        fourcc = cv2.VideoWriter_fourcc(*'XVID')
+
+        # Try Motion PNG first (Lossless)
+        fourcc = cv2.VideoWriter_fourcc(*'png ') 
+
+        out = cv2.VideoWriter(output_path_avi, fourcc, fps, (width, height))
+
+        if not out.isOpened():
+            # Fallback to FFV1 (Another lossless standard)
+            print("⚠️ Motion PNG not available, trying FFV1...")
+            fourcc = cv2.VideoWriter_fourcc(*'ffv1')
+            out = cv2.VideoWriter(output_path_avi, fourcc, fps, (width, height))
         out = cv2.VideoWriter(output_path_avi, fourcc, fps, (width, height))
         
         if not out.isOpened():
